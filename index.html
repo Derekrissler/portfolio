@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derek Rissler — Portfolio</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #222636;
+    --border: #2e3250;
+    --accent: #5b7fff;
+    --accent2: #7c5bff;
+    --text: #e2e8f0;
+    --muted: #8892b0;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --tag-bg: #1e2a4a;
+    --tag-color: #93c5fd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand h1 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+  .brand p { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+  nav { padding: 16px 12px; flex: 1; }
+  nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    color: var(--muted); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  nav a:hover { background: var(--surface2); color: var(--text); }
+  nav a.active { background: linear-gradient(135deg,#1e2a4a,#1a2060); color: var(--accent); }
+  nav a .icon { display: none; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: 240px;
+    flex: 1;
+    padding: 36px 40px;
+    max-width: 1100px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 28px;
+  }
+  .page-header h2 { font-size: 1.6rem; font-weight: 700; }
+  .page-header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  .btn {
+    padding: 9px 18px; border-radius: 8px; border: none;
+    cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+  .btn-danger { background: #2d1515; color: var(--danger); border: 1px solid #5c2020; }
+  .btn-danger:hover { background: #3d1818; }
+  .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+
+  /* ── CARDS ── */
+  .cards { display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: #3e4580; }
+
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px;
+  }
+  .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .card-subtitle { font-size: 0.83rem; color: var(--accent); font-weight: 500; margin-top: 2px; }
+  .card-date { font-size: 0.78rem; color: var(--muted); }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .card-body { margin-top: 12px; }
+  .card-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+
+  .bullets { margin-top: 10px; padding-left: 0; list-style: none; }
+  .bullets li {
+    font-size: 0.84rem; color: var(--muted); line-height: 1.6;
+    padding: 2px 0 2px 16px; position: relative;
+  }
+  .bullets li::before {
+    content: '▸'; color: var(--accent); position: absolute; left: 0;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    background: var(--tag-bg); color: var(--tag-color);
+    padding: 3px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: 500;
+  }
+
+  .attachments { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .attachments-title { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .attachment-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .attachment-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px;
+    font-size: 0.8rem; color: var(--text); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .attachment-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .attachment-chip .del-att {
+    color: var(--danger); margin-left: 4px; font-size: 0.7rem;
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .attachment-chip:hover .del-att { opacity: 1; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    border: 2px dashed var(--border); border-radius: 12px;
+    color: var(--muted);
+  }
+  .empty .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty p { font-size: 0.88rem; }
+
+  /* ── OVERVIEW ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; text-align: center;
+  }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  .recent-section { margin-top: 8px; }
+  .recent-section h3 { font-size: 1rem; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 32px; width: 620px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto; position: relative;
+  }
+  .modal h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; }
+
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; color: var(--text); font-size: 0.88rem;
+    outline: none; transition: border-color 0.15s;
+    font-family: inherit;
+  }
+  .form-row input:focus, .form-row textarea:focus, .form-row select:focus { border-color: var(--accent); }
+  .form-row textarea { resize: vertical; min-height: 80px; }
+
+  .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .file-drop {
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 24px; text-align: center; cursor: pointer;
+    transition: all 0.15s; color: var(--muted); font-size: 0.85rem;
+  }
+  .file-drop:hover { border-color: var(--accent); color: var(--accent); }
+  .file-drop input { display: none; }
+
+  .pending-files { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pending-file {
+    background: var(--tag-bg); border-radius: 6px; padding: 4px 10px;
+    font-size: 0.78rem; color: var(--tag-color); display: flex; align-items: center; gap: 6px;
+  }
+  .pending-file button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.8rem; }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+  /* ── FILE VIEWER ── */
+  #viewer-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.9); z-index: 200;
+    flex-direction: column;
+  }
+  #viewer-overlay.open { display: flex; }
+
+  #viewer-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  #viewer-bar .viewer-name { flex: 1; font-size: 0.9rem; font-weight: 600; }
+  #viewer-content { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; }
+  #viewer-content iframe { width: 100%; height: 100%; border: none; }
+  #viewer-content img { max-width: 95%; max-height: 95%; border-radius: 8px; object-fit: contain; }
+  #viewer-content pre {
+    background: #0d1117; color: #e6edf3; padding: 24px; border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.83rem;
+    line-height: 1.6; max-width: 900px; width: 100%; max-height: 80vh; overflow: auto;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  #viewer-content .unsupported {
+    text-align: center; color: var(--muted); padding: 40px;
+  }
+  #viewer-content .unsupported .big { font-size: 3rem; margin-bottom: 16px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px; color: var(--text); font-size: 0.88rem;
+    outline: none; margin-bottom: 20px; transition: border-color 0.15s;
+    font-family: inherit;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+
+  .grade-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 0.75rem; font-weight: 700;
+    background: #1a3a1a; color: var(--success); margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="brand">
+    <h1>Derek Rissler</h1>
+    <p>Portfolio Documentation</p>
+  </div>
+  <nav>
+    <a class="active" onclick="showPage('overview')" data-page="overview">Overview</a>
+    <a onclick="showPage('projects')" data-page="projects">Projects</a>
+    <a onclick="showPage('experience')" data-page="experience">Experience</a>
+    <a onclick="showPage('education')" data-page="education">Education</a>
+    <a onclick="showPage('coursework')" data-page="coursework">Coursework</a>
+  </nav>
+  <div class="sidebar-footer">
+    rissler.12@buckeyemail.osu.edu
+    
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- OVERVIEW -->
+  <div class="page active" id="page-overview">
+    <div class="page-header">
+      <div>
+        <h2>Portfolio Overview</h2>
+        <p>Your complete professional documentation hub</p>
+      </div>
+    </div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="recent-section">
+      <h3>Quick Summary</h3>
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Education</div>
+            <div style="font-weight:700;">The Ohio State University</div>
+            <div style="font-size:0.83rem;color:var(--muted);">B.S. Industrial & Systems Engineering • May 2028</div>
+            <div style="font-size:0.83rem;color:var(--success);margin-top:2px;">GPA: 3.80</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Contact</div>
+            <div style="font-size:0.83rem;color:var(--muted);">rissler.12@buckeyemail.osu.edu</div>
+            <div style="font-size:0.83rem;color:var(--muted);">330-447-6762</div>
+            <div style="font-size:0.83rem;color:var(--muted);">Strasburg, Ohio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="page" id="page-projects">
+    <div class="page-header">
+      <div>
+        <h2>Personal Projects</h2>
+        <p>Documented project work and proof of builds</p>
+      </div>
+    </div>
+    <input class="search-bar" placeholder="Search projects…" oninput="renderSection('projects')" id="search-projects">
+    <div class="cards" id="cards-projects"></div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <div class="page" id="page-experience">
+    <div class="page-header">
+      <div>
+        <h2>Work Experience</h2>
+        <p>Internships, jobs, and professional roles</p>
+      </div>
+    </div>
+    <input class="search-bar" placeholder="Search experience…" oninput="renderSection('experience')" id="search-experience">
+    <div class="cards" id="cards-experience"></div>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="page" id="page-education">
+    <div class="page-header">
+      <div>
+        <h2>Education</h2>
+        <p>Degrees, schools, and academic achievements</p>
+      </div>
+    </div>
+    <div class="cards" id="cards-education"></div>
+  </div>
+
+  <!-- COURSEWORK -->
+  <div class="page" id="page-coursework">
+    <div class="page-header">
+      <div>
+        <h2>Coursework</h2>
+        <p>Relevant courses, notes, and assignments</p>
+      </div>
+    </div>
+    <input class="search-bar" placeholder="Search courses…" oninput="renderSection('coursework')" id="search-coursework">
+    <div class="cards" id="cards-coursework"></div>
+  </div>
+
+</main>
+
+<!-- FILE VIEWER -->
+<div id="viewer-overlay">
+  <div id="viewer-bar">
+    <span class="viewer-name" id="viewer-name"></span>
+    <a id="viewer-download" class="btn btn-ghost btn-sm">Download</a>
+    <button class="btn btn-ghost btn-sm" onclick="closeViewer()">Close</button>
+  </div>
+  <div id="viewer-content"></div>
+</div>
+
+<script>
+// ── DATA LAYER ──────────────────────────────────────────────────────────────
+
+const SECTIONS = ['projects','experience','education','coursework'];
+
+// IndexedDB for file blobs
+let db;
+function initDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('PortfolioDB', 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore('files', { keyPath: 'id' });
+    req.onsuccess = e => { db = e.target.result; res(); };
+    req.onerror = rej;
+  });
+}
+
+function saveFile(id, blob, name, type) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').put({ id, blob, name, type });
+    tx.oncomplete = res;
+    tx.onerror = rej;
+  });
+}
+
+function getFile(id) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('files', 'readonly');
+    const req = tx.objectStore('files').get(id);
+    req.onsuccess = () => res(req.result);
+    req.onerror = rej;
+  });
+}
+
+function deleteFile(id) {
+  return new Promise((res) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete = res;
+  });
+}
+
+// LocalStorage for entries metadata
+function loadData() {
+  const raw = localStorage.getItem('portfolioData');
+  if (raw) return JSON.parse(raw);
+  return { projects: defaultProjects(), experience: defaultExperience(), education: defaultEducation(), coursework: defaultCoursework() };
+}
+
+function saveData(data) {
+  localStorage.setItem('portfolioData', JSON.stringify(data));
+}
+
+let data = {};
+
+// ── DEFAULT DATA ─────────────────────────────────────────────────────────────
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function defaultProjects() {
+  return [
+    {
+      id: uid(), title: 'Sports Card Sales Documentation Utility',
+      subtitle: 'Chrome Extension', date: '2024',
+      description: '',
+      bullets: [
+        'Developed a Chrome browser extension using HTML, CSS, and JavaScript to automate the collection and documentation of sports card sales data from online marketplaces.',
+        'Implemented client-side DOM parsing and web scraping techniques to extract sales information from dynamically rendered webpages.',
+        'Generated professionally formatted Excel reports using the xlsx-js-style library, enabling automated record keeping and sales analysis.',
+        'Designed logic to navigate multi-page sales histories and prevent duplicate transaction entries, improving data accuracy and reducing manual effort.'
+      ],
+      tags: ['HTML','CSS','JavaScript','Chrome Extension','DOM Parsing','xlsx-js-style'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Sports Card Bargain Detector System',
+      subtitle: 'Python / eBay API', date: '2024',
+      description: '',
+      bullets: [
+        'Developed a market analysis tool that identifies undervalued sports card listings by comparing current prices vs historical sales data.',
+        'Automated the collection and processing of sales records to calculate average market values for thousands of card listings.',
+        'Integrated the eBay Browse API to retrieve real-time listing information and perform pricing comparisons.',
+        'Implemented automated email notifications using Python\'s smtplib library to alert users when potential buying opportunities are detected.'
+      ],
+      tags: ['Python','eBay API','smtplib','Data Analysis','REST API'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Flash Card Study Application',
+      subtitle: 'React / TypeScript', date: '2024',
+      description: '',
+      bullets: [
+        'Built a responsive study application using React, TypeScript, HTML, and CSS to support efficient learning and review workflows.',
+        'Developed separate study and editing interfaces, allowing users to seamlessly create, modify, and review content.',
+        'Used reusable React components to improve maintainability and scalability of the application.'
+      ],
+      tags: ['React','TypeScript','HTML','CSS'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Instagram Auto DM System',
+      subtitle: 'Python / Selenium', date: '2024',
+      description: '',
+      bullets: [
+        'Used requests and BeautifulSoup Python libraries to scrape the names of D1 football coaches.',
+        'Used Selenium to dynamically send Instagram DMs to coaches.'
+      ],
+      tags: ['Python','Selenium','BeautifulSoup','Web Scraping'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Data I/O Hackathon',
+      subtitle: 'Databricks / Python', date: '2024',
+      description: '',
+      bullets: [
+        'Used Databricks web app to see trends in large CSV files containing OSU energy consumption data.',
+        'Used Python and Pandas library to analyze big data trends and graph them, creating useful visuals.'
+      ],
+      tags: ['Python','Pandas','Databricks','Data Visualization','Hackathon'],
+      files: []
+    }
+  ];
+}
+
+function defaultExperience() {
+  return [
+    {
+      id: uid(), title: 'Software Engineering Internship',
+      subtitle: 'Allied Machines and Engineering', date: 'May – August 2025',
+      location: 'Dover, Ohio',
+      description: '',
+      bullets: [
+        'Used ASP.NET with Visual Basic back end to make enhancements to internal web utilities.',
+        'Used ASPX front end format (similar to HTML) in conjunction with CSS and JavaScript.',
+        'Used Microsoft SQL Server Management Studio to query data.'
+      ],
+      tags: ['ASP.NET','Visual Basic','ASPX','CSS','JavaScript','SQL Server'],
+      files: []
+    }
+  ];
+}
+
+function defaultEducation() {
+  return [
+    {
+      id: uid(), title: 'The Ohio State University',
+      subtitle: 'Bachelor of Industrial and Systems Engineering',
+      date: 'Expected May 2028',
+      location: 'Columbus, Ohio',
+      gpa: '3.80',
+      description: 'Specialization: Integrated Systems Engineering; Data analytics and optimization',
+      bullets: [],
+      tags: ['Industrial Engineering','Systems Engineering','Data Analytics','Optimization'],
+      files: []
+    }
+  ];
+}
+
+function defaultCoursework() {
+  return [
+    {
+      id: uid(), title: 'Intro to C++',
+      subtitle: 'CSE / Engineering', date: '',
+      grade: '',
+      description: 'Second to MATLAB, one of the first courses that gave exposure to software concepts and OOP.',
+      bullets: [],
+      tags: ['C++','OOP'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Software 1',
+      subtitle: 'CSE 2221', date: '',
+      grade: '',
+      description: 'Covered iteration via loops & recursion; learned data structures: Arrays, Queues, Stacks, Sets, Maps.',
+      bullets: [],
+      tags: ['Java','Data Structures','Recursion','Arrays','Queues','Stacks'],
+      files: []
+    },
+    {
+      id: uid(), title: 'Software 2',
+      subtitle: 'CSE 2231', date: '',
+      grade: '',
+      description: 'JUnit testing; Developing new data structures; Binary Search Trees and Abstract Search Trees for quick sort.',
+      bullets: [],
+      tags: ['Java','JUnit','Binary Search Trees','Data Structures','Algorithms'],
+      files: []
+    }
+  ];
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+
+function fileIcon(type) {
+  return '';
+}
+
+function renderCard(section, item) {
+  const tagsHtml = (item.tags||[]).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const bulletsHtml = (item.bullets||[]).length
+    ? `<ul class="bullets">${(item.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul>` : '';
+  const descHtml = item.description ? `<p class="card-desc">${esc(item.description)}</p>` : '';
+  const gpaHtml = item.gpa ? `<span class="grade-badge">GPA ${esc(item.gpa)}</span>` : '';
+  const gradeHtml = item.grade ? `<span class="grade-badge">${esc(item.grade)}</span>` : '';
+  const locationHtml = item.location ? `<span style="font-size:0.78rem;color:var(--muted);"> · ${esc(item.location)}</span>` : '';
+
+  const filesHtml = (item.files||[]).length ? `
+    <div class="attachments">
+      <div class="attachments-title">Attachments (${item.files.length})</div>
+      <div class="attachment-list">
+        ${item.files.map(f => `
+          <span class="attachment-chip" onclick="viewFile('${f.id}')">
+            ${esc(f.name)}
+          </span>
+        `).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="card" id="card-${item.id}">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${esc(item.title)}${gpaHtml}${gradeHtml}</div>
+          ${item.subtitle ? `<div class="card-subtitle">${esc(item.subtitle)}${locationHtml}</div>` : ''}
+          ${item.date ? `<div class="card-date">${esc(item.date)}</div>` : ''}
+        </div>
+      </div>
+      <div class="card-body">
+        ${descHtml}${bulletsHtml}
+        ${tagsHtml ? `<div class="tags">${tagsHtml}</div>` : ''}
+      </div>
+      ${filesHtml}
+    </div>`;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderSection(section) {
+  const container = document.getElementById('cards-' + section);
+  const searchEl = document.getElementById('search-' + section);
+  const q = searchEl ? searchEl.value.toLowerCase() : '';
+  const items = (data[section] || []).filter(item =>
+    !q || JSON.stringify(item).toLowerCase().includes(q)
+  );
+
+  if (!items.length) {
+    container.innerHTML = `<div class="empty"><p>No entries found.</p></div>`;
+    return;
+  }
+  container.innerHTML = items.map(item => renderCard(section, item)).join('');
+}
+
+function renderAll() {
+  SECTIONS.forEach(renderSection);
+  renderStats();
+}
+
+function renderStats() {
+  const el = document.getElementById('stats-grid');
+  el.innerHTML = SECTIONS.map(s => `
+    <div class="stat-card">
+      <div class="stat-num">${(data[s]||[]).length}</div>
+      <div class="stat-label">${s.charAt(0).toUpperCase()+s.slice(1)}</div>
+    </div>`).join('');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === name);
+  });
+}
+
+
+// ── FILE VIEWER ───────────────────────────────────────────────────────────────
+
+function openInViewer(url, name, type) {
+  const overlay = document.getElementById('viewer-overlay');
+  const content = document.getElementById('viewer-content');
+  document.getElementById('viewer-name').textContent = name;
+  document.getElementById('viewer-download').href     = url;
+  document.getElementById('viewer-download').download = name;
+  content.innerHTML = '';
+
+  if (type === 'application/pdf') {
+    const iframe = document.createElement('iframe');
+    iframe.src = url; content.appendChild(iframe);
+  } else if (type.startsWith('image/')) {
+    const img = document.createElement('img');
+    img.src = url; content.appendChild(img);
+  } else if (type.startsWith('video/')) {
+    const vid = document.createElement('video');
+    vid.src = url; vid.controls = true;
+    vid.style.cssText = 'max-width:90%;max-height:80vh;border-radius:8px;';
+    content.appendChild(vid);
+  } else if (type.startsWith('audio/')) {
+    const aud = document.createElement('audio');
+    aud.src = url; aud.controls = true;
+    content.appendChild(aud);
+  } else if (type.startsWith('text/') || isCodeType(type, name)) {
+    fetch(url).then(r => r.text()).then(text => {
+      const pre = document.createElement('pre');
+      pre.textContent = text; content.appendChild(pre);
+    });
+  } else {
+    content.innerHTML = `<div class="unsupported">
+      <div style="font-size:1rem;font-weight:600;margin-bottom:8px;">${esc(name)}</div>
+      <p style="margin-bottom:16px;">This file type can't be previewed inline.</p>
+      <a href="${url}" download="${esc(name)}" class="btn btn-primary">Download File</a>
+    </div>`;
+  }
+  overlay.classList.add('open');
+}
+
+async function viewFile(fileId) {
+  // ── Deployed mode: load from files/ folder ──
+  if (window.__PORTFOLIO_DATA__) {
+    for (const s of SECTIONS) {
+      for (const item of data[s]) {
+        const f = (item.files||[]).find(x => x.id === fileId);
+        if (f && f.path) { openInViewer(f.path, f.name, f.type || ''); return; }
+      }
+    }
+    alert('File not found.'); return;
+  }
+  // ── Local mode: load from IndexedDB ──
+  const record = await getFile(fileId);
+  if (!record) { alert('File not found in database.'); return; }
+  const blob = record.blob instanceof Blob ? record.blob : new Blob([record.blob], {type: record.type});
+  const url  = URL.createObjectURL(blob);
+  openInViewer(url, record.name, record.type || '');
+}
+
+function isCodeType(mimeType, name) {
+  const codeExts = ['.js','.ts','.tsx','.jsx','.py','.java','.cs','.cpp','.c','.h','.html','.css','.scss','.json','.xml','.yaml','.yml','.md','.sh','.sql','.rb','.go','.rs','.php','.swift','.kt','.vb','.aspx'];
+  return codeExts.some(ext => (name||'').toLowerCase().endsWith(ext)) || mimeType.includes('javascript') || mimeType.includes('json');
+}
+
+function closeViewer() {
+  document.getElementById('viewer-overlay').classList.remove('open');
+  document.getElementById('viewer-content').innerHTML = '';
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeViewer();
+});
+
+// ── GITHUB EXPORT ────────────────────────────────────────────────────────────
+
+async function prepareGithub() {
+  const btn = document.getElementById('export-btn');
+  btn.textContent = 'Building zip…';
+  btn.disabled = true;
+
+  try {
+    // Load JSZip from CDN
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+
+    const zip  = new JSZip();
+    const filesFolder = zip.folder('files');
+
+    // Deep clone metadata
+    const deployData = JSON.parse(JSON.stringify(data));
+
+    // Track used filenames to avoid collisions
+    const usedNames = new Set();
+    function uniqueName(original) {
+      if (!usedNames.has(original)) { usedNames.add(original); return original; }
+      const dot  = original.lastIndexOf('.');
+      const base = dot > 0 ? original.slice(0, dot) : original;
+      const ext  = dot > 0 ? original.slice(dot)    : '';
+      let i = 2;
+      while (usedNames.has(`${base}_${i}${ext}`)) i++;
+      const n = `${base}_${i}${ext}`;
+      usedNames.add(n); return n;
+    }
+
+    // Read every file from IndexedDB, add to zip, update path in deployData
+    for (const section of SECTIONS) {
+      for (const item of deployData[section]) {
+        for (const f of (item.files || [])) {
+          const record = await getFile(f.id);
+          if (record) {
+            const blob     = record.blob instanceof Blob ? record.blob : new Blob([record.blob], {type: record.type});
+            const filename = uniqueName(f.name);
+            filesFolder.file(filename, blob);
+            f.path = 'files/' + filename;
+          }
+        }
+      }
+    }
+
+    // Build deployed index.html — same source but with data baked in and export btn removed
+    const sourceLines = [];
+    sourceLines.push('<!DOCTYPE html>');
+    // Get the full page HTML from the live DOM — reliable for structure/style/scripts
+    const rawHTML = document.documentElement.outerHTML;
+    // Strip the export button
+    const cleanHTML = rawHTML.replace(/<button[^>]*id="export-btn"[\s\S]*?<\/button>/, '');
+    sourceLines.push(cleanHTML);
+    // Append the baked data script right before </html> close
+    const dataJSON = JSON.stringify(deployData).replace(/<\/script>/gi, '<\\/script>');
+    const finalHTML = sourceLines.join('\n').replace(
+      /<\/body>/,
+      `<script>window.__PORTFOLIO_DATA__=${dataJSON};<\/script>\n<script>window.__PORTFOLIO_DATA__=${dataJSON};<\/script>\n<script>window.__PORTFOLIO_DATA__={"projects":[{"title":"Sports Card Sales Documentation Utility","subtitle":"Chrome Extension","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Developed a Chrome browser extension using HTML, CSS, and JavaScript to automate the collection and documentation of sports card sales data from online marketplaces.","Implemented client-side DOM parsing and web scraping techniques to extract sales information from dynamically rendered webpages.","Generated professionally formatted Excel reports using the xlsx-js-style library, enabling automated record keeping and sales analysis.","Designed logic to navigate multi-page sales histories and prevent duplicate transaction entries, improving data accuracy and reducing manual effort."],"tags":["HTML","CSS","JavaScript","Chrome Extension","DOM Parsing","xlsx-js-style"],"files":[{"id":"mq19zjmikdcd3x5u7bd","name":"manifest.json","type":"application/json","path":"files/manifest.json"},{"id":"mq19zjujuwq56md5jrk","name":"popup.html","type":"text/html","path":"files/popup.html"},{"id":"mq19zk382mgrn0p1n3e","name":"popup.js","type":"text/javascript","path":"files/popup.js"},{"id":"mq19zk3cn4e11rqsm7d","name":"xlsx.min.js","type":"text/javascript","path":"files/xlsx.min.js"}],"id":"mq19yh1y4lwn4sn6iu9"},{"title":"Sports Card Bargain Detector System","subtitle":"Python / eBay API","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Developed a market analysis tool that identifies undervalued sports card listings by comparing current prices vs historical sales data.","Automated the collection and processing of sales records to calculate average market values for thousands of card listings.","Integrated the eBay Browse API to retrieve real-time listing information and perform pricing comparisons.","Implemented automated email notifications using Python's smtplib library to alert users when potential buying opportunities are detected."],"tags":["Python","eBay API","smtplib","Data Analysis","REST API"],"files":[{"id":"mq1a1sidi4i7jsedxq","name":"test_email.py","type":"text/x-python-script","path":"files/test_email.py"},{"id":"mq1a1swtolmtlb2l9f","name":"PastSalesSearch.py","type":"text/x-python-script","path":"files/PastSalesSearch.py"},{"id":"mq1a1t3mgt9ye6oydya","name":"ebayConnection.py","type":"text/x-python-script","path":"files/ebayConnection.py"},{"id":"mq1a1tc7ghe6me3qd4j","name":"CurrentListings.py","type":"text/x-python-script","path":"files/CurrentListings.py"},{"id":"mq1a1tiyhh9gigghcfw","name":"getToken.py","type":"text/x-python-script","path":"files/getToken.py"},{"id":"mq1a1tpbeelye4ee6v","name":"addItem.py","type":"text/x-python-script","path":"files/addItem.py"},{"id":"mq1a1tvdgv9ps39ihxc","name":"card_players.json","type":"application/json","path":"files/card_players.json"}],"id":"mq19yh1yyziynhktu2k"},{"title":"Flash Card Study Application","subtitle":"React / TypeScript","date":"2025","location":"","gpa":"","grade":"","description":"","bullets":["Built a responsive study application using React, TypeScript, HTML, and CSS to support efficient learning and review workflows.","Developed separate study and editing interfaces, allowing users to seamlessly create, modify, and review content.","Used reusable React components to improve maintainability and scalability of the application."],"tags":["React","TypeScript","HTML","CSS"],"files":[{"id":"mq1akiaka44fu7hu4pn","name":"EditMode.tsx","type":"","path":"files/EditMode.tsx"},{"id":"mq1akib282x82npb0ou","name":"Flashcard.tsx","type":"","path":"files/Flashcard.tsx"},{"id":"mq1akib47jip4u4osme","name":"StudyMode.tsx","type":"","path":"files/StudyMode.tsx"},{"id":"mq1akyuolimovfqkegr","name":"App.css","type":"text/css","path":"files/App.css"},{"id":"mq1akyuyd4ymrfweij8","name":"App.tsx","type":"","path":"files/App.tsx"},{"id":"mq1akyv29x6a6z2pp3","name":"main.tsx","type":"","path":"files/main.tsx"},{"id":"mq1akyv4fi3auy052na","name":"types.ts","type":"","path":"files/types.ts"},{"id":"mq1amsiuz584zbjv3n","name":"index.html","type":"text/html","path":"files/index.html"},{"id":"mq1amsjk39qcecl7z21","name":"study.html","type":"text/html","path":"files/study.html"},{"id":"mq1amsjm8sjvxsst7ib","name":"tsconfig.json","type":"application/json","path":"files/tsconfig.json"},{"id":"mq1amsjps0emship29","name":"tsconfig.node.json","type":"application/json","path":"files/tsconfig.node.json"},{"id":"mq1amsjrer3ncn1qgo","name":"package-lock.json","type":"application/json","path":"files/package-lock.json"},{"id":"mq1amsjtxlq9fyp53f","name":"package.json","type":"application/json","path":"files/package.json"},{"id":"mq1amsjv3rbpiko0m43","name":"vite.config.ts","type":"","path":"files/vite.config.ts"}],"id":"mq19yh1ykavx0zmsmr"},{"title":"Instagram Auto DM System","subtitle":"Python / Selenium","date":"2025","location":"","gpa":"","grade":"","description":"","bullets":["Used requests and BeautifulSoup Python libraries to scrape the names of D1 football coaches.","Used Selenium to dynamically send Instagram DMs to coaches."],"tags":["Python","Selenium","BeautifulSoup","Web Scraping"],"files":[{"id":"mq1aoexa9fh06n6avur","name":"proxyChecker.py","type":"text/x-python-script","path":"files/proxyChecker.py"},{"id":"mq1aof75mpdea2fo81","name":"scrape.py","type":"text/x-python-script","path":"files/scrape.py"},{"id":"mq1aofemowlyfmdn19h","name":"scrapeTest.py","type":"text/x-python-script","path":"files/scrapeTest.py"},{"id":"mq1aofepqx2k20h9ulg","name":"server.py","type":"text/x-python-script","path":"files/server.py"},{"id":"mq1aofes4h5w5vd8wjv","name":"instaDriver.py","type":"text/x-python-script","path":"files/instaDriver.py"},{"id":"mq1aofm15h2bat1btu3","name":"proxies.txt","type":"text/plain","path":"files/proxies.txt"},{"id":"mq1aog35zzlbes8wg49","name":"getLinks.py","type":"text/x-python-script","path":"files/getLinks.py"},{"id":"mq1aog38pbynnv6oc88","name":"getFullList.py","type":"text/x-python-script","path":"files/getFullList.py"}],"id":"mq19yh1y3cuxypknhhd"},{"title":"Data I/O Hackathon","subtitle":"Databricks / Python","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Used Databricks web app to see trends in large CSV files containing OSU energy consumption data.","Used Python and Pandas library to analyze big data trends and graph them, creating useful visuals."],"tags":["Python","Pandas","Databricks","Data Visualization","Hackathon"],"files":[{"id":"mq1b3l0wtmicayrhqol","name":"image (6).png","type":"image/png","path":"files/image (6).png"},{"id":"mq1b3l17fayhlh3mvzp","name":"image (5).png","type":"image/png","path":"files/image (5).png"},{"id":"mq1b3l19co1orlo67zh","name":"Gemini_Generated_Image_x1s4xsx1s4xsx1s4.png","type":"image/png","path":"files/Gemini_Generated_Image_x1s4xsx1s4xsx1s4.png"},{"id":"mq1b3l1es068e8qy6hs","name":"image (1).png","type":"image/png","path":"files/image (1).png"},{"id":"mq1b3l1fk2hto2vs91","name":"image (2).png","type":"image/png","path":"files/image (2).png"},{"id":"mq1b3l1ha1zw1hgwptr","name":"image (3).png","type":"image/png","path":"files/image (3).png"},{"id":"mq1b3l1iled6n3mqazt","name":"image (4).png","type":"image/png","path":"files/image (4).png"},{"id":"mq1b4imtzj1uhon6a2m","name":"building_maps.py","type":"text/x-python-script","path":"files/building_maps.py"},{"id":"mq1b4in0h75v1487gkr","name":"building_windowsum.json","type":"application/json","path":"files/building_windowsum.json"},{"id":"mq1b4in3xsydrsykqrm","name":"building_windowsum.py","type":"text/x-python-script","path":"files/building_windowsum.py"},{"id":"mq1b4in5a4qkb42ch1f","name":"lincoln_heat.py","type":"text/x-python-script","path":"files/lincoln_heat.py"},{"id":"mq1b4in70olem5hybtj","name":"energy_analysis.py","type":"text/x-python-script","path":"files/energy_analysis.py"},{"id":"mq1b4mcs7rawmtfy3rx","name":"utility_maps.json","type":"application/json","path":"files/utility_maps.json"},{"id":"mq1b4md9wrq48mqqu5g","name":"test.py","type":"text/x-python-script","path":"files/test.py"},{"id":"mq1b4mrbvjxoznkngwq","name":"predict_energy.py","type":"text/x-python-script","path":"files/predict_energy.py"},{"id":"mq1b4mreoxk78tpmd8","name":"graph.py","type":"text/x-python-script","path":"files/graph.py"}],"id":"mq19yh1yuqk098r9gqa"}],"experience":[{"id":"mq19yh1yvc1sqjarrc9","title":"Software Engineering Internship","subtitle":"Allied Machines and Engineering","date":"May – August 2025","location":"Dover, Ohio","description":"","bullets":["Used ASP.NET with Visual Basic back end to make enhancements to internal web utilities.","Used ASPX front end format (similar to HTML) in conjunction with CSS and JavaScript.","Used Microsoft SQL Server Management Studio to query data."],"tags":["ASP.NET","Visual Basic","ASPX","CSS","JavaScript","SQL Server"],"files":[]}],"education":[{"id":"mq19yh1yirqh8km3iq","title":"The Ohio State University","subtitle":"Bachelor of Industrial and Systems Engineering","date":"Expected May 2028","location":"Columbus, Ohio","gpa":"3.80","description":"Specialization: Integrated Systems Engineering; Data analytics and optimization","bullets":[],"tags":["Industrial Engineering","Systems Engineering","Data Analytics","Optimization"],"files":[]}],"coursework":[{"id":"mq19yh1yxqzzbx24wjo","title":"Intro to C++","subtitle":"CSE / Engineering","date":"","grade":"","description":"Second to MATLAB, one of the first courses that gave exposure to software concepts and OOP.","bullets":[],"tags":["C++","OOP"],"files":[]},{"id":"mq19yh1y7fkpd3ux556","title":"Software 1","subtitle":"CSE 2221","date":"","grade":"","description":"Covered iteration via loops & recursion; learned data structures: Arrays, Queues, Stacks, Sets, Maps.","bullets":[],"tags":["Java","Data Structures","Recursion","Arrays","Queues","Stacks"],"files":[]},{"id":"mq19yh1yftgathy5am9","title":"Software 2","subtitle":"CSE 2231","date":"","grade":"","description":"JUnit testing; Developing new data structures; Binary Search Trees and Abstract Search Trees for quick sort.","bullets":[],"tags":["Java","JUnit","Binary Search Trees","Data Structures","Algorithms"],"files":[]}]};<\/script>
+</body>`
+    );
+
+    zip.file('index.html', finalHTML);
+    zip.file('.nojekyll', ''); // prevents GitHub Pages from running Jekyll
+
+    // Download
+    const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    const url = URL.createObjectURL(zipBlob);
+    const a   = document.createElement('a');
+    a.href = url; a.download = 'portfolio-github.zip'; a.click();
+    URL.revokeObjectURL(url);
+
+    btn.textContent = 'Downloaded!';
+    setTimeout(() => { btn.textContent = 'Prepare for GitHub'; btn.disabled = false; }, 3000);
+  } catch (err) {
+    console.error(err);
+    btn.textContent = 'Failed — check console';
+    btn.disabled = false;
+  }
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+
+if (window.__PORTFOLIO_DATA__) {
+  // Deployed mode — data is baked in, no IndexedDB needed
+  data = window.__PORTFOLIO_DATA__;
+  renderAll();
+} else {
+  // Local mode — use IndexedDB + localStorage
+  initDB().then(() => {
+    data = loadData();
+    renderAll();
+  }).catch(err => {
+    console.error('DB init failed:', err);
+    data = loadData();
+    renderAll();
+  });
+}
+</script>
+<script>window.__PORTFOLIO_DATA__=${dataJSON};<\/script>\n<script>window.__PORTFOLIO_DATA__={"projects":[{"title":"Sports Card Sales Documentation Utility","subtitle":"Chrome Extension","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Developed a Chrome browser extension using HTML, CSS, and JavaScript to automate the collection and documentation of sports card sales data from online marketplaces.","Implemented client-side DOM parsing and web scraping techniques to extract sales information from dynamically rendered webpages.","Generated professionally formatted Excel reports using the xlsx-js-style library, enabling automated record keeping and sales analysis.","Designed logic to navigate multi-page sales histories and prevent duplicate transaction entries, improving data accuracy and reducing manual effort."],"tags":["HTML","CSS","JavaScript","Chrome Extension","DOM Parsing","xlsx-js-style"],"files":[{"id":"mq19zjmikdcd3x5u7bd","name":"manifest.json","type":"application/json","path":"files/manifest.json"},{"id":"mq19zjujuwq56md5jrk","name":"popup.html","type":"text/html","path":"files/popup.html"},{"id":"mq19zk382mgrn0p1n3e","name":"popup.js","type":"text/javascript","path":"files/popup.js"},{"id":"mq19zk3cn4e11rqsm7d","name":"xlsx.min.js","type":"text/javascript","path":"files/xlsx.min.js"}],"id":"mq19yh1y4lwn4sn6iu9"},{"title":"Sports Card Bargain Detector System","subtitle":"Python / eBay API","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Developed a market analysis tool that identifies undervalued sports card listings by comparing current prices vs historical sales data.","Automated the collection and processing of sales records to calculate average market values for thousands of card listings.","Integrated the eBay Browse API to retrieve real-time listing information and perform pricing comparisons.","Implemented automated email notifications using Python's smtplib library to alert users when potential buying opportunities are detected."],"tags":["Python","eBay API","smtplib","Data Analysis","REST API"],"files":[{"id":"mq1a1sidi4i7jsedxq","name":"test_email.py","type":"text/x-python-script","path":"files/test_email.py"},{"id":"mq1a1swtolmtlb2l9f","name":"PastSalesSearch.py","type":"text/x-python-script","path":"files/PastSalesSearch.py"},{"id":"mq1a1t3mgt9ye6oydya","name":"ebayConnection.py","type":"text/x-python-script","path":"files/ebayConnection.py"},{"id":"mq1a1tc7ghe6me3qd4j","name":"CurrentListings.py","type":"text/x-python-script","path":"files/CurrentListings.py"},{"id":"mq1a1tiyhh9gigghcfw","name":"getToken.py","type":"text/x-python-script","path":"files/getToken.py"},{"id":"mq1a1tpbeelye4ee6v","name":"addItem.py","type":"text/x-python-script","path":"files/addItem.py"},{"id":"mq1a1tvdgv9ps39ihxc","name":"card_players.json","type":"application/json","path":"files/card_players.json"}],"id":"mq19yh1yyziynhktu2k"},{"title":"Flash Card Study Application","subtitle":"React / TypeScript","date":"2025","location":"","gpa":"","grade":"","description":"","bullets":["Built a responsive study application using React, TypeScript, HTML, and CSS to support efficient learning and review workflows.","Developed separate study and editing interfaces, allowing users to seamlessly create, modify, and review content.","Used reusable React components to improve maintainability and scalability of the application."],"tags":["React","TypeScript","HTML","CSS"],"files":[{"id":"mq1akiaka44fu7hu4pn","name":"EditMode.tsx","type":"","path":"files/EditMode.tsx"},{"id":"mq1akib282x82npb0ou","name":"Flashcard.tsx","type":"","path":"files/Flashcard.tsx"},{"id":"mq1akib47jip4u4osme","name":"StudyMode.tsx","type":"","path":"files/StudyMode.tsx"},{"id":"mq1akyuolimovfqkegr","name":"App.css","type":"text/css","path":"files/App.css"},{"id":"mq1akyuyd4ymrfweij8","name":"App.tsx","type":"","path":"files/App.tsx"},{"id":"mq1akyv29x6a6z2pp3","name":"main.tsx","type":"","path":"files/main.tsx"},{"id":"mq1akyv4fi3auy052na","name":"types.ts","type":"","path":"files/types.ts"},{"id":"mq1amsiuz584zbjv3n","name":"index.html","type":"text/html","path":"files/index.html"},{"id":"mq1amsjk39qcecl7z21","name":"study.html","type":"text/html","path":"files/study.html"},{"id":"mq1amsjm8sjvxsst7ib","name":"tsconfig.json","type":"application/json","path":"files/tsconfig.json"},{"id":"mq1amsjps0emship29","name":"tsconfig.node.json","type":"application/json","path":"files/tsconfig.node.json"},{"id":"mq1amsjrer3ncn1qgo","name":"package-lock.json","type":"application/json","path":"files/package-lock.json"},{"id":"mq1amsjtxlq9fyp53f","name":"package.json","type":"application/json","path":"files/package.json"},{"id":"mq1amsjv3rbpiko0m43","name":"vite.config.ts","type":"","path":"files/vite.config.ts"}],"id":"mq19yh1ykavx0zmsmr"},{"title":"Instagram Auto DM System","subtitle":"Python / Selenium","date":"2025","location":"","gpa":"","grade":"","description":"","bullets":["Used requests and BeautifulSoup Python libraries to scrape the names of D1 football coaches.","Used Selenium to dynamically send Instagram DMs to coaches."],"tags":["Python","Selenium","BeautifulSoup","Web Scraping"],"files":[{"id":"mq1aoexa9fh06n6avur","name":"proxyChecker.py","type":"text/x-python-script","path":"files/proxyChecker.py"},{"id":"mq1aof75mpdea2fo81","name":"scrape.py","type":"text/x-python-script","path":"files/scrape.py"},{"id":"mq1aofemowlyfmdn19h","name":"scrapeTest.py","type":"text/x-python-script","path":"files/scrapeTest.py"},{"id":"mq1aofepqx2k20h9ulg","name":"server.py","type":"text/x-python-script","path":"files/server.py"},{"id":"mq1aofes4h5w5vd8wjv","name":"instaDriver.py","type":"text/x-python-script","path":"files/instaDriver.py"},{"id":"mq1aofm15h2bat1btu3","name":"proxies.txt","type":"text/plain","path":"files/proxies.txt"},{"id":"mq1aog35zzlbes8wg49","name":"getLinks.py","type":"text/x-python-script","path":"files/getLinks.py"},{"id":"mq1aog38pbynnv6oc88","name":"getFullList.py","type":"text/x-python-script","path":"files/getFullList.py"}],"id":"mq19yh1y3cuxypknhhd"},{"title":"Data I/O Hackathon","subtitle":"Databricks / Python","date":"2026","location":"","gpa":"","grade":"","description":"","bullets":["Used Databricks web app to see trends in large CSV files containing OSU energy consumption data.","Used Python and Pandas library to analyze big data trends and graph them, creating useful visuals."],"tags":["Python","Pandas","Databricks","Data Visualization","Hackathon"],"files":[{"id":"mq1b3l0wtmicayrhqol","name":"image (6).png","type":"image/png","path":"files/image (6).png"},{"id":"mq1b3l17fayhlh3mvzp","name":"image (5).png","type":"image/png","path":"files/image (5).png"},{"id":"mq1b3l19co1orlo67zh","name":"Gemini_Generated_Image_x1s4xsx1s4xsx1s4.png","type":"image/png","path":"files/Gemini_Generated_Image_x1s4xsx1s4xsx1s4.png"},{"id":"mq1b3l1es068e8qy6hs","name":"image (1).png","type":"image/png","path":"files/image (1).png"},{"id":"mq1b3l1fk2hto2vs91","name":"image (2).png","type":"image/png","path":"files/image (2).png"},{"id":"mq1b3l1ha1zw1hgwptr","name":"image (3).png","type":"image/png","path":"files/image (3).png"},{"id":"mq1b3l1iled6n3mqazt","name":"image (4).png","type":"image/png","path":"files/image (4).png"},{"id":"mq1b4imtzj1uhon6a2m","name":"building_maps.py","type":"text/x-python-script","path":"files/building_maps.py"},{"id":"mq1b4in0h75v1487gkr","name":"building_windowsum.json","type":"application/json","path":"files/building_windowsum.json"},{"id":"mq1b4in3xsydrsykqrm","name":"building_windowsum.py","type":"text/x-python-script","path":"files/building_windowsum.py"},{"id":"mq1b4in5a4qkb42ch1f","name":"lincoln_heat.py","type":"text/x-python-script","path":"files/lincoln_heat.py"},{"id":"mq1b4in70olem5hybtj","name":"energy_analysis.py","type":"text/x-python-script","path":"files/energy_analysis.py"},{"id":"mq1b4mcs7rawmtfy3rx","name":"utility_maps.json","type":"application/json","path":"files/utility_maps.json"},{"id":"mq1b4md9wrq48mqqu5g","name":"test.py","type":"text/x-python-script","path":"files/test.py"},{"id":"mq1b4mrbvjxoznkngwq","name":"predict_energy.py","type":"text/x-python-script","path":"files/predict_energy.py"},{"id":"mq1b4mreoxk78tpmd8","name":"graph.py","type":"text/x-python-script","path":"files/graph.py"}],"id":"mq19yh1yuqk098r9gqa"}],"experience":[{"id":"mq19yh1yvc1sqjarrc9","title":"Software Engineering Internship","subtitle":"Allied Machines and Engineering","date":"May – August 2025","location":"Dover, Ohio","description":"","bullets":["Used ASP.NET with Visual Basic back end to make enhancements to internal web utilities.","Used ASPX front end format (similar to HTML) in conjunction with CSS and JavaScript.","Used Microsoft SQL Server Management Studio to query data."],"tags":["ASP.NET","Visual Basic","ASPX","CSS","JavaScript","SQL Server"],"files":[]}],"education":[{"id":"mq19yh1yirqh8km3iq","title":"The Ohio State University","subtitle":"Bachelor of Industrial and Systems Engineering","date":"Expected May 2028","location":"Columbus, Ohio","gpa":"3.80","description":"Specialization: Integrated Systems Engineering; Data analytics and optimization","bullets":[],"tags":["Industrial Engineering","Systems Engineering","Data Analytics","Optimization"],"files":[]}],"coursework":[{"id":"mq19yh1yxqzzbx24wjo","title":"Intro to C++","subtitle":"CSE / Engineering","date":"","grade":"","description":"Second to MATLAB, one of the first courses that gave exposure to software concepts and OOP.","bullets":[],"tags":["C++","OOP"],"files":[]},{"id":"mq19yh1y7fkpd3ux556","title":"Software 1","subtitle":"CSE 2221","date":"","grade":"","description":"Covered iteration via loops & recursion; learned data structures: Arrays, Queues, Stacks, Sets, Maps.","bullets":[],"tags":["Java","Data Structures","Recursion","Arrays","Queues","Stacks"],"files":[]},{"id":"mq19yh1yftgathy5am9","title":"Software 2","subtitle":"CSE 2231","date":"","grade":"","description":"JUnit testing; Developing new data structures; Binary Search Trees and Abstract Search Trees for quick sort.","bullets":[],"tags":["Java","JUnit","Binary Search Trees","Data Structures","Algorithms"],"files":[]}]};<\/script>
+</body>
+</html>

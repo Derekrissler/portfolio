@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Study App</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 0;
+      margin: 0;
+      background-color: #333;
+      min-height: 100vh;
+    }
+
+    .banner {
+      background-color: #222;
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #444;
+    }
+
+    .banner h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #aaa;
+      margin-right: 16px;
+    }
+
+    .mode-btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      background-color: #555;
+      color: white;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .mode-btn:hover { background-color: #666; }
+
+    .mode-btn.active {
+      background-color: #007bff;
+      border-color: #0056b3;
+    }
+
+    /* ── EDIT MODE ── */
+    #editMode { display: block; padding: 20px; }
+
+    #columnContainer { max-width: 900px; margin: 0 auto; }
+
+    .col-headers {
+      display: flex;
+      max-width: 900px;
+      margin: 0 auto 6px;
+      color: #bbb;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .col-headers span { flex: 1; padding-left: 4px; }
+    .col-headers span:first-child { margin-right: 10px; }
+    .col-headers span:last-child { margin-left: 10px; }
+
+    .term-group {
+      display: flex;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .term-group .col {
+      display: flex;
+      flex: 1;
+    }
+
+    .term-group .col:first-child { margin-right: 10px; }
+    .term-group .col:last-child  { margin-left: 10px; }
+
+    .term-group input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 15px;
+      border: 2px solid #555;
+      border-radius: 6px;
+      background: #444;
+      color: #eee;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .term-group input[type="text"]::placeholder { color: #888; }
+    .term-group input[type="text"]:focus { border-color: #007bff; }
+
+    .del-btn {
+      margin-left: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .del-btn:hover { background-color: #b52a36; }
+
+    .edit-actions {
+      max-width: 900px;
+      margin: 14px auto 0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .add-btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .add-btn:hover { background-color: #1e7e34; }
+
+    .card-count {
+      color: #aaa;
+      font-size: 14px;
+      align-self: center;
+    }
+
+    /* ── STUDY MODE ── */
+    #studyMode {
+      display: none;
+      padding: 30px 20px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #studyMode.active { display: flex; }
+
+    .study-header {
+      color: #bbb;
+      font-size: 14px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 600px;
+      height: 6px;
+      background: #555;
+      border-radius: 3px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 100%;
+      background: #007bff;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    /* Flashcard */
+    .card-scene {
+      width: 100%;
+      max-width: 600px;
+      height: 280px;
+      perspective: 1000px;
+      cursor: pointer;
+      margin-bottom: 30px;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-inner.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .card-front {
+      background: #f8f9fa;
+      color: #222;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .card-back {
+      background: #0d6efd;
+      color: #fff;
+      transform: rotateY(180deg);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.5;
+      margin-bottom: 16px;
+    }
+
+    .card-text {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .card-hint {
+      margin-top: 16px;
+      font-size: 12px;
+      opacity: 0.4;
+    }
+
+    /* Navigation */
+    .nav-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      padding: 12px 28px;
+      font-size: 16px;
+      background-color: #555;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      min-width: 110px;
+    }
+
+    .nav-btn:hover:not(:disabled) { background-color: #666; }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .card-counter {
+      color: #bbb;
+      font-size: 15px;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    /* Shuffle / Reset row */
+    .study-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .ctrl-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      background-color: #444;
+      color: #ccc;
+      border: 1px solid #555;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover { background-color: #555; color: #fff; }
+
+    .empty-state {
+      color: #888;
+      font-size: 16px;
+      text-align: center;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="banner">
+    <h1>Dereks Flash Cards</h1>
+    <button class="mode-btn active" id="editorBtn">Edit Mode</button>
+    <button class="mode-btn" id="studyBtn">Study Mode</button>
+  </div>
+
+  <!-- EDIT MODE -->
+  <div id="editMode">
+    <div class="col-headers">
+      <span>Term</span>
+      <span>Definition</span>
+    </div>
+    <div id="columnContainer"></div>
+    <div class="edit-actions">
+      <button class="add-btn" id="addBtn">+ Add Card</button>
+      <span class="card-count" id="cardCount"></span>
+    </div>
+  </div>
+
+  <!-- STUDY MODE -->
+  <div id="studyMode">
+    <div class="study-header" id="studyHeader"></div>
+    <div class="progress-bar-wrap">
+      <div id="progressBar" style="width:0%"></div>
+    </div>
+
+    <div class="card-scene" id="cardScene">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <div class="card-label">Term</div>
+          <div class="card-text" id="cardFrontText"></div>
+          <div class="card-hint">Click to reveal definition</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">Definition</div>
+          <div class="card-text" id="cardBackText"></div>
+          <div class="card-hint">Click to flip back</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn">← Prev</button>
+      <span class="card-counter" id="cardCounter"></span>
+      <button class="nav-btn" id="nextBtn">Next →</button>
+    </div>
+
+    <div class="study-controls">
+      <button class="ctrl-btn" id="shuffleBtn">Shuffle</button>
+      <button class="ctrl-btn" id="resetBtn">Restart</button>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display:none">
+      No cards yet — add some in Edit Mode!
+    </div>
+  </div>
+
+  <script>
+    // @ts-check
+
+    const columnContainer = document.getElementById("columnContainer");
+    const addBtn          = document.getElementById("addBtn");
+    const cardCountEl     = document.getElementById("cardCount");
+    const editorBtn       = document.getElementById("editorBtn");
+    const studyBtn        = document.getElementById("studyBtn");
+    const editMode        = document.getElementById("editMode");
+    const studyModeEl     = document.getElementById("studyMode");
+
+    // Study mode elements
+    const cardInner       = document.getElementById("cardInner");
+    const cardFrontText   = document.getElementById("cardFrontText");
+    const cardBackText    = document.getElementById("cardBackText");
+    const cardCounter     = document.getElementById("cardCounter");
+    const studyHeader     = document.getElementById("studyHeader");
+    const progressBar     = document.getElementById("progressBar");
+    const prevBtn         = document.getElementById("prevBtn");
+    const nextBtn         = document.getElementById("nextBtn");
+    const shuffleBtn      = document.getElementById("shuffleBtn");
+    const resetBtn        = document.getElementById("resetBtn");
+    const emptyState      = document.getElementById("emptyState");
+    const cardScene       = document.getElementById("cardScene");
+
+    /** @type {{ term: string, definition: string }[]} */
+    let deck = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    // ── Edit Mode ──────────────────────────────────────────────
+
+    function createTermGroup() {
+      const row = document.createElement("div");
+      row.className = "term-group";
+
+      const colOne = document.createElement("div");
+      colOne.className = "col";
+
+      const colTwo = document.createElement("div");
+      colTwo.className = "col";
+
+      const termInput = document.createElement("input");
+      termInput.type = "text";
+      termInput.placeholder = "Term";
+
+      const defInput = document.createElement("input");
+      defInput.type = "text";
+      defInput.placeholder = "Definition";
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => {
+        row.remove();
+        updateCardCount();
+      });
+
+      colOne.appendChild(termInput);
+      colTwo.appendChild(defInput);
+      colTwo.appendChild(delBtn);
+      row.appendChild(colOne);
+      row.appendChild(colTwo);
+
+      return row;
+    }
+
+    function updateCardCount() {
+      const n = columnContainer.children.length;
+      cardCountEl.textContent = n === 1 ? "1 card" : `${n} cards`;
+    }
+
+    addBtn.addEventListener("click", () => {
+      columnContainer.appendChild(createTermGroup());
+      updateCardCount();
+    });
+
+    // Add a starter card so the app isn't empty
+    columnContainer.appendChild(createTermGroup());
+    updateCardCount();
+
+    // ── Mode switching ─────────────────────────────────────────
+
+    editorBtn.addEventListener("click", () => showMode("edit"));
+    studyBtn.addEventListener("click",  () => showMode("study"));
+
+    function showMode(mode) {
+      if (mode === "edit") {
+        editMode.style.display = "block";
+        studyModeEl.classList.remove("active");
+        editorBtn.classList.add("active");
+        studyBtn.classList.remove("active");
+      } else {
+        editMode.style.display = "none";
+        studyModeEl.classList.add("active");
+        editorBtn.classList.remove("active");
+        studyBtn.classList.add("active");
+        loadDeck();
+      }
+    }
+
+    // ── Study Mode ─────────────────────────────────────────────
+
+    function loadDeck() {
+      deck = [];
+      const rows = columnContainer.querySelectorAll(".term-group");
+      rows.forEach(row => {
+        const inputs = row.querySelectorAll("input[type='text']");
+        const term = inputs[0].value.trim();
+        const def  = inputs[1].value.trim();
+        if (term || def) {
+          deck.push({ term: term || "(no term)", definition: def || "(no definition)" });
+        }
+      });
+
+      currentIndex = 0;
+      isFlipped = false;
+      cardInner.classList.remove("flipped");
+
+      if (deck.length === 0) {
+        cardScene.style.display = "none";
+        emptyState.style.display = "block";
+        studyHeader.textContent = "";
+        cardCounter.textContent = "";
+        progressBar.style.width = "0%";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+      } else {
+        cardScene.style.display = "block";
+        emptyState.style.display = "none";
+        showCard();
+      }
+    }
+
+    function showCard() {
+      const card = deck[currentIndex];
+      cardFrontText.textContent = card.term;
+      cardBackText.textContent  = card.definition;
+
+      isFlipped = false;
+      cardInner.classList.remove("flipped");
+
+      cardCounter.textContent = `${currentIndex + 1} / ${deck.length}`;
+      studyHeader.textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / deck.length) * 100}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === deck.length - 1;
+    }
+
+    cardScene.addEventListener("click", () => {
+      if (deck.length === 0) return;
+      isFlipped = !isFlipped;
+      cardInner.classList.toggle("flipped", isFlipped);
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) { currentIndex--; showCard(); }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < deck.length - 1) { currentIndex++; showCard(); }
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      currentIndex = 0;
+      showCard();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      showCard();
+    });
+
+    // Keyboard navigation
+    document.addEventListener("keydown", e => {
+      if (studyModeEl.classList.contains("active") && deck.length > 0) {
+        if (e.key === "ArrowLeft")  { if (currentIndex > 0) { currentIndex--; showCard(); } }
+        if (e.key === "ArrowRight") { if (currentIndex < deck.length - 1) { currentIndex++; showCard(); } }
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          isFlipped = !isFlipped;
+          cardInner.classList.toggle("flipped", isFlipped);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

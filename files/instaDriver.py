@@ -1,3 +1,4 @@
+import os
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -14,9 +15,10 @@ def main(name, count):
 
         driver.get("https://www.instagram.com/accounts/login/?hl=en")
 
+        # Your own Instagram "sessionid" cookie, from the environment: never put it in the code.
         driver.add_cookie({
         "name": "sessionid",
-        "value": "27127851873%3ALQXUIlNWe1wGBx%3A29%3AAYi59VNsZH6AD0CkCWGo9vyNA2bXGN9l8Y7ooyAeTw",
+        "value": os.environ["INSTAGRAM_SESSIONID"],
         "domain": ".instagram.com",
         "path": "/"
         })
